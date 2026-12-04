@@ -364,6 +364,7 @@ Rectangle {
 
                             packagesModel: store.packagesModel
                             repositoryLabels: store.repositoryLabels
+                            repositoryIndexSources: store.repositoryIndexSources
                             hostVariant: store.hostVariant
                             sortRole: store.sortRole
                             sortOrder: store.sortOrder

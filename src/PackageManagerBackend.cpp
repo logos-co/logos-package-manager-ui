@@ -48,6 +48,7 @@ PackageManagerBackend::PackageManagerBackend(QObject* parent)
             [this] { setHostVariant(m_packages->hostVariant()); });
     connect(m_packages, &Packages::repositoriesChanged, this, [this] {
         setRepositoryLabels(m_packages->repositoryLabels());
+        setRepositoryIndexSources(m_packages->repositoryIndexSources());
         setRepositoryCount(m_packages->repositoryCount());
         setUnreachableRepositories(m_packages->unreachableRepositories());
     });
@@ -321,6 +322,7 @@ void PackageManagerBackend::mirror()
     setStorageState(m_packages->storageState());
     setHostVariant(m_packages->hostVariant());
     setRepositoryLabels(m_packages->repositoryLabels());
+    setRepositoryIndexSources(m_packages->repositoryIndexSources());
     setRepositoryCount(m_packages->repositoryCount());
     setUnreachableRepositories(m_packages->unreachableRepositories());
     setCategories(m_packages->categories());
