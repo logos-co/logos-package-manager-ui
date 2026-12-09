@@ -285,12 +285,37 @@ Rectangle {
                             }
                         }
 
+                        // Empty because a repository couldn't be read, not
+                        // because nothing is published for this host.
+                        LogosStateView {
+                            id: unreachable
+                            objectName: "pmui.unreachableView"
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            visible: store.unreachableRepositories.length > 0
+                                     && store.availableHereCount === 0
+                                     && !store.showUnavailable
+                                     && !store.isLoading
+                                     && !store.loadFailed
+                            title: qsTr("Couldn't reach the repositories")
+                            message: qsTr("Couldn't read %1. Check your connection, then try again.")
+                                         .arg(store.unreachableRepositories.join(", "))
+                            rightActions: [
+                                LogosButton {
+                                    objectName: "pmui.unreachableView.retry"
+                                    text: qsTr("Try again")
+                                    onClicked: store.refreshCatalog()
+                                }
+                            ]
+                        }
+
                         Item {
                             id: nothingForThisHost
                             objectName: "pmui.nothingForThisHostView"
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             visible: store.repositoryCount > 0
+                                     && store.unreachableRepositories.length === 0
                                      && store.availableHereCount === 0
                                      && !store.showUnavailable
                                      && !store.isLoading
@@ -332,7 +357,7 @@ Rectangle {
                             objectName: "pmui.packageList"
                             Layout.fillWidth: true
                             Layout.fillHeight: true
-                            visible: !nothingForThisHost.visible
+                            visible: !nothingForThisHost.visible && !unreachable.visible
                                      && (store.repositoryCount > 0
                                          || store.totalCount > 0
                                          || store.isLoading)

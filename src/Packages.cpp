@@ -360,6 +360,21 @@ int Packages::repositoryCount() const
     return m_catalog ? m_catalog->repositoryCount() : 0;
 }
 
+QStringList Packages::unreachableRepositories() const
+{
+    if (!m_catalog) return {};
+    const QVariantMap labels = m_catalog->repositoryLabels();
+    QStringList out;
+    for (const QVariant& v : m_catalog->repositories()) {
+        const QVariantMap r = v.toMap();
+        if (!r.value(QStringLiteral("enabled"), true).toBool()) continue;
+        if (r.value(QStringLiteral("resolveError")).toString().isEmpty()) continue;
+        const QString url = r.value(QStringLiteral("url")).toString();
+        out << labels.value(url, url).toString();
+    }
+    return out;
+}
+
 QVariantMap Packages::repositoryLabels() const
 {
     return m_catalog ? m_catalog->repositoryLabels() : QVariantMap{};
