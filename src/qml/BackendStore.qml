@@ -56,6 +56,8 @@ QtObject {
     readonly property int availableHereCount: backend ? backend.availableHereCount : 0
     readonly property string hostVariant: backend ? backend.hostVariant : ""
     readonly property int repositoryCount: backend ? backend.repositoryCount : 0
+    readonly property var unreachableRepositories:
+        backend && backend.unreachableRepositories ? backend.unreachableRepositories : []
     readonly property var repositoryLabels: backend ? backend.repositoryLabels : ({})
     readonly property string sortRole: backend ? backend.sortRole : ""
     readonly property int sortOrder: backend ? backend.sortOrder : Qt.AscendingOrder

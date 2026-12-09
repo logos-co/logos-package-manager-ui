@@ -108,6 +108,8 @@ public:
     QString storageState() const;
     QString hostVariant() const;
     int repositoryCount() const;
+    // Labels of the enabled repositories whose logos-repo.json couldn't be read.
+    QStringList unreachableRepositories() const;
     // Repository URL to its label, and "local" to its own.
     QVariantMap repositoryLabels() const;
     // A request is running, or asking.

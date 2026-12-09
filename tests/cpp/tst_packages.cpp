@@ -506,6 +506,25 @@ TEST(a_failed_load_says_so_until_one_reads_everything) {
     CHECK_EQ(p.names(), QStringList{"wallet"});
 }
 
+// A repository whose logos-repo.json couldn't be read is named, by its label:
+// the page says so instead of "nothing available for this platform" (#61).
+TEST(an_unreadable_repository_is_named_unless_turned_off) {
+    Page p;
+    p.modules.repositories = {
+        QVariantMap{{"url", kMine}, {"displayName", "Mine"}, {"resolveError", "curl error 60"}},
+        QVariantMap{{"url", kDefault}, {"isDefault", true}, {"resolveError", "curl error 60"}},
+        QVariantMap{{"url", "https://off.example/logos-repo.json"}, {"enabled", false},
+                    {"resolveError", "curl error 6"}},
+    };
+    p.packages.load();
+    CHECK(p.packages.loaded());
+    CHECK_EQ(p.packages.unreachableRepositories(),
+             (QStringList{"Mine", kDefault}));
+    p.modules.repositories = {QVariantMap{{"url", kDefault}, {"displayName", "Zed"}, {"isDefault", true}}};
+    p.packages.refresh();
+    CHECK_EQ(p.packages.unreachableRepositories(), QStringList{});
+}
+
 TEST(without_the_package_modules_nothing_is_asked) {
     Packages packages;
     QList<Packages::Error> failures;

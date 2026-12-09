@@ -735,6 +735,27 @@ TestCase {
         verify(find(view, "pmui.noRepositoriesView").visible)
     }
 
+    // An unreadable repository is why nothing is listed: not "nothing for
+    // this platform" (#61).
+    function test_an_unreadable_repository_says_so_and_retries() {
+        const view = makeView(1280)
+        for (const r of backend.all)
+            backend.setRow(r.name, { available: false, notAvailableReason: 2,
+                                     rowAction: PackageManagerUi.NotAvailable })
+        backend.refilter()
+        backend.unreachableRepositories = ["Logos Official"]
+        const failed = find(view, "pmui.unreachableView")
+        verify(failed.visible)
+        compare(failed.message, "Couldn't read Logos Official. Check your connection, then try again.")
+        compare(find(view, "pmui.nothingForThisHostView").visible, false)
+        compare(find(view, "pmui.packageList").visible, false)
+        mouseClick(find(view, "pmui.unreachableView.retry"))
+        compare(backend.reloads, 1)
+        backend.unreachableRepositories = []
+        compare(failed.visible, false)
+        verify(find(view, "pmui.nothingForThisHostView").visible)
+    }
+
     // A reload that failed keeps the list, and says so.
     function test_a_reload_that_failed_keeps_the_list_and_says_so() {
         const view = makeView(1280)

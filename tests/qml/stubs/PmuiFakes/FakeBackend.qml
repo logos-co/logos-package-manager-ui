@@ -391,6 +391,7 @@ QtObject {
     property int availableHereCount: 0
     property string hostVariant: "linux-arm64"
     property int repositoryCount: 1
+    property var unreachableRepositories: []
     property var repositoryLabels: ({ "https://example.org/logos-repo.json": "Logos Modules" })
     property string sortRole: ""
     property int sortOrder: Qt.AscendingOrder
