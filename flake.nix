@@ -29,7 +29,7 @@
     # installer apps share. src/qml/Installer is a copy of its JavaScript; the
     # shared-installer-words check keeps it this revision.
     basecamp-installer-common = {
-      url = "github:logos-co/basecamp-installer-common/feat/index-source";
+      url = "github:logos-co/basecamp-installer-common";
       inputs.logos-nix.follows = "logos-module-builder/logos-nix";
       inputs.logos-package.follows = "logos-package";
     };
