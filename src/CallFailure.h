@@ -8,6 +8,10 @@ namespace pmui {
 
 // A download or an install can take minutes; the rest answers at once.
 constexpr int kReadMs = 30 * 1000;
+
+// The catalog can fetch an index: up to 60 s over Logos Storage, then up to
+// 60 s over HTTP.
+constexpr int kCatalogMs = 130 * 1000;
 constexpr int kVerifyMs = 2 * 60 * 1000;
 constexpr int kInstallMs = 5 * 60 * 1000;
 
