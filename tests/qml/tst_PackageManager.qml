@@ -149,6 +149,31 @@ TestCase {
         verify(!view.detailOpen, "closing clears the pick")
     }
 
+    // Below the list, "Select a package to view details." while none is
+    // open, not beside a package's open details.
+    function test_the_hint_below_the_list_goes_while_details_are_open() {
+        const view = makeView(1280)
+        const paginator = find(view, "pmui.paginator")
+        compare(paginator.pageInfoText, "Select a package to view details.")
+        openDetails(view, "waku_module")
+        verify(find(view, "pmui.detailsPanel").panelOpen)
+        compare(paginator.pageInfoText, "")
+        mouseClick(find(view, "pmui.DetailsPanel.close"))
+        compare(paginator.pageInfoText, "Select a package to view details.")
+    }
+
+    // Nor once the open package's row has left the list, as on another page
+    // or under another category: its details stay open.
+    function test_the_hint_stays_away_while_the_open_package_isnt_listed() {
+        const view = makeView(1280)
+        const paginator = find(view, "pmui.paginator")
+        openDetails(view, "waku_module")
+        backend.pushSelectedCategoryIndex(backend.categories.indexOf("Storage"))
+        verify(!backend.shown.some(r => r.name === "waku_module"), "waku_module isn't listed")
+        verify(find(view, "pmui.detailsPanel").panelOpen, "its details stay open")
+        compare(paginator.pageInfoText, "")
+    }
+
     // The details look as they did: a raised card headed "Details", a space
     // from the list and no hairline, where they had become a flat panel.
     function test_the_details_are_the_card_they_were() {

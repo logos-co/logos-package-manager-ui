@@ -389,11 +389,13 @@ Rectangle {
 
                         LogosPaginator {
                             id: paginator
+                            objectName: "pmui.paginator"
                             Layout.fillWidth: true
                             Layout.leftMargin: Theme.spacing.medium
                             Layout.rightMargin: Theme.spacing.medium
                             visible: store.totalCount > 0
-                            pageInfoText: qsTr("Select a package to view details.")
+                            // Only while no package's details are open.
+                            pageInfoText: root.detailOpen ? "" : qsTr("Select a package to view details.")
                             totalCount: store.totalCount
                             pageSize: store.pageSize
                             currentPage: store.currentPage
