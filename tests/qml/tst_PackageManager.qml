@@ -318,6 +318,115 @@ TestCase {
         verify(!findChild(menu, "pmui.moreReloadItem").enabled)
     }
 
+    // ── A .lgx dropped from the file manager (#130) ──
+
+    // A drag in the test window: it carries no files, so the files are put
+    // on the drop area as the drag's would be.
+    Component {
+        id: dragComp
+        Item {
+            width: 10
+            height: 10
+            Drag.keys: ["text/uri-list"]
+            Drag.hotSpot.x: 5
+            Drag.hotSpot.y: 5
+        }
+    }
+
+    function hover(view, urls) {
+        const drop = find(view, "pmui.dropArea")
+        const drag = createTemporaryObject(dragComp, testCase, {
+            x: 300,
+            y: 300
+        })
+        drag.Drag.active = true
+        drag.x += 10
+        tryVerify(() => drop.containsDrag, 1000, "the drag is over the Package Manager")
+        drop.d.urls = urls
+        waitForRendering(view)
+        return drag
+    }
+
+    // While a .lgx hovers: "Drop to install". Gone when the drag leaves.
+    function test_a_dragged_lgx_says_drop_to_install() {
+        const view = makeView(1280)
+        const overlay = find(view, "pmui.dropOverlay")
+        verify(!overlay.visible)
+        const drag = hover(view, ["file:///home/me/build/hello_ui.lgx"])
+        verify(overlay.visible)
+        compare(find(view, "pmui.dropOverlay.state").title, "Drop to install")
+        drag.Drag.active = false
+        tryVerify(() => !overlay.visible)
+        compare(backend.localInstalls, 0, "hovering installs nothing")
+    }
+
+    // Anything else says, while it hovers, that it can't be installed.
+    function test_a_dragged_other_file_says_why_not() {
+        const view = makeView(1280)
+        hover(view, ["file:///home/me/notes.txt"])
+        verify(find(view, "pmui.dropOverlay").visible)
+        compare(find(view, "pmui.dropOverlay.state").title, "Only .lgx packages can be installed.")
+    }
+
+    // A dropped .lgx goes where a picked one does: installLocalPackage, whose
+    // confirmation and signature check are the backend's.
+    function test_a_dropped_lgx_installs_as_a_picked_one() {
+        const view = makeView(1280)
+        find(view, "pmui.dropArea").d.take(["file:///home/me/build/hello_ui.lgx"])
+        compare(backend.localInstalls, 1)
+        compare(backend.lastLocalInstall, "file:///home/me/build/hello_ui.lgx")
+        verify(!find(view, "pmui.messageNotice").shown)
+    }
+
+    function test_a_dropped_file_that_isnt_a_package_installs_nothing_data() {
+        return [
+            {
+                tag: "a .txt",
+                urls: ["file:///home/me/notes.txt"],
+                says: "Only .lgx packages can be installed."
+            },
+            {
+                tag: "no extension",
+                urls: ["file:///home/me/build/hello_ui"],
+                says: "Only .lgx packages can be installed."
+            },
+            {
+                tag: "two packages",
+                urls: ["file:///home/me/a.lgx", "file:///home/me/b.lgx"],
+                says: "Drop one package at a time."
+            },
+            {
+                tag: "nothing",
+                urls: [],
+                says: "Only .lgx packages can be installed."
+            },
+        ]
+    }
+
+    function test_a_dropped_file_that_isnt_a_package_installs_nothing(data) {
+        const view = makeView(1280)
+        find(view, "pmui.dropArea").d.take(data.urls)
+        compare(backend.localInstalls, 0)
+        const notice = find(view, "pmui.messageNotice")
+        tryVerify(() => notice.shown)
+        compare(notice.message, data.says)
+    }
+
+    // As Install Local Package: a drop waits out a load, not an install.
+    function test_a_load_running_takes_no_drop() {
+        const view = makeView(1280)
+        backend.isLoading = true
+        verify(!find(view, "pmui.dropArea").enabled)
+        verify(!find(view, "pmui.installLocalButton").enabled)
+    }
+
+    function test_an_install_running_takes_a_drop() {
+        const view = makeView(1280)
+        backend.isInstalling = true
+        verify(find(view, "pmui.dropArea").enabled)
+        verify(find(view, "pmui.installLocalButton").enabled)
+    }
+
     // ── Phone ──
 
     // A card per package, grouped by repository; a tap opens its details as

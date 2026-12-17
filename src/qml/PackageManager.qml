@@ -460,6 +460,21 @@ Rectangle {
         onAccepted: store.installLocalPackage(selectedFile)
     }
 
+    // ── A .lgx dropped from the file manager ── the picker's install, so
+    // the same confirmation and signature check. Like Install Local Package,
+    // not while the list loads.
+    PackageDropArea {
+        anchors.fill: parent
+        z: 2
+        enabled: !store.isLoading
+        onPackageDropped: function (fileUrl) {
+            store.installLocalPackage(fileUrl)
+        }
+        onRefused: function (reason) {
+            store.showMessage(reason)
+        }
+    }
+
     // Provider side of `packages.show` / `packages.install`, which intents_module
     // delivers to the backend. The waiter lives in Panels — this is just the
     // doorway.

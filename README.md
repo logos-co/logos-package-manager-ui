@@ -69,11 +69,12 @@ The library's `Installer` does exactly what Basecamp's answer approves:
   unless all of them came, nothing else did, and each file is signed as
   approved: the download picks among a release's catalogue entries by root
   hash, which covers neither the manifest nor its signature.
-- `file`: a picked `.lgx` is copied into a directory only this user can
-  write, and that copy is what the host checks and what is installed. The
-  answer carries the copy's SHA-256, root hash and signer as the host read
-  them; they are checked again right before installing. A file approval
-  installs that file or nothing, never a catalogue release in its place.
+- `file`: a picked or dropped `.lgx` is copied into a directory only this
+  user can write, and that copy is what the host checks and what is
+  installed. The answer carries the copy's SHA-256, root hash and signer as
+  the host read them; they are checked again right before installing. A file
+  approval installs that file or nothing, never a catalogue release in its
+  place.
 - `names`, for an uninstall: what may be removed, and all that is.
 
 An upgrade fetches and checks its replacement before it removes the
