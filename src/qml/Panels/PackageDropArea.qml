@@ -5,10 +5,10 @@ import Logos.Controls
 import Logos.Icons
 
 // A package dragged from the file manager onto the Package Manager (#130):
-// "Drop to install" while one .lgx hovers, or why not; dropped, it is
-// packageDropped, for the same install as Install Local Package's picker.
-// Anything else, or more than one file, is refused with the reason, and
-// nothing installs.
+// "Drop to install" while one .lgx on this computer hovers, or why not;
+// dropped, it is packageDropped, for the same install as Install Local
+// Package's picker. Anything else, more than one file, a drop offering no
+// copy or one landing while disabled is refused, and nothing installs.
 DropArea {
     id: root
     objectName: "pmui.dropArea"
@@ -24,8 +24,7 @@ DropArea {
     onExited: d.urls = []
     onDropped: function (drop) {
         d.urls = []
-        // Copied, never moved: the file manager keeps its file.
-        if (d.take(drop.urls))
+        if (d.take(drop.urls, drop.supportedActions))
             drop.accept(Qt.CopyAction)
         else
             drop.accepted = false
@@ -38,17 +37,29 @@ DropArea {
         property var urls: []
         readonly property string refusal: refusalFor(urls)
 
-        // "" for one .lgx, else why it can't be installed.
+        // "" for one .lgx on this computer, else why it can't be installed.
+        // On this computer is file:/// with no second slash or backslash,
+        // plain or encoded (on Windows that is a server's path, opened with
+        // the user's login), and no query or fragment. Drive paths
+        // (file:///C:/...) pass. The backend checks again; this keeps the
+        // overlay honest.
         function refusalFor(urls) {
             if (urls.length > 1)
                 return qsTr("Drop one package at a time.")
-            if (urls.length === 0 || !/\.lgx$/i.test(urls[0].toString()))
+            const url = urls.length === 1 ? urls[0].toString() : ""
+            if (!/\.lgx([?#]|$)/i.test(url))
                 return qsTr("Only .lgx packages can be installed.")
+            if (!/^file:\/\/\/(?![\/\\]|%5c|%2f)[^?#]*\.lgx$/i.test(url))
+                return qsTr("Copy the package to this computer first.")
             return ""
         }
 
-        // What a drop does. True if a package was taken.
-        function take(urls) {
+        // What a drop does. True if a package was taken: not while the list
+        // loads (a reload can start mid-drag), and only as a copy, since
+        // without Copy on offer accept() takes the source's action.
+        function take(urls, actions) {
+            if (!root.enabled || !(actions & Qt.CopyAction))
+                return false
             const reason = refusalFor(urls)
             if (reason.length > 0) {
                 root.refused(reason)
