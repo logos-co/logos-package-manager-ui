@@ -12,7 +12,7 @@ import Panels
 import "Installer/Availability.js" as Availability
 import "Installer/Downloads.js" as Downloads
 
-Rectangle {
+LogosSurface {
 
     id: root
 
@@ -21,6 +21,8 @@ Rectangle {
         id: store
     }
 
+    // The theme's page background; the details panel's frame continues it.
+    slot: "background"
     color: Theme.palette.background
 
     // A package's details are open, beside the list or, on a phone, the page.
