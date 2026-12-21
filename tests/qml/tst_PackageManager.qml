@@ -1117,4 +1117,14 @@ TestCase {
         }
         verify(count > 30, "read the .rep's enums")
     }
+
+    // A theme's gradient is the design system's to draw (no registry here):
+    // the page asks for it and counts as the page its side panel follows.
+    function test_the_page_paints_the_theme_background() {
+        const pages = Theme._backgroundPages
+        const view = makeView(1280)
+        compare(view.slot, "background")
+        verify(Qt.colorEqual(view.fillItem.color, Theme.palette.background))
+        compare(Theme._backgroundPages, pages + 1)
+    }
 }
