@@ -188,6 +188,19 @@ TestCase {
         verify(!panel.headerItem.visible, "no bar of the side panel's own")
     }
 
+    // Where a package comes from is drawn with icons a theme can't replace:
+    // under a pack whose install draws GitHub's logo, a local file keeps
+    // its own arrow.
+    function test_source_marks_are_fixed_icons() {
+        const view = makeView(1280)
+        const cell = find(view, "pmui.sourceCell." + backend.shown[0].name)
+        const icons = { install: "pack-install.svg", github: "github.svg",
+                        unthemed: { install: "local-file.svg" } }
+        compare(String(cell.sourceIcon(PackageManagerUi.LocalFile, icons)), "local-file.svg")
+        compare(String(cell.sourceIcon(PackageManagerUi.GitHub, icons)), "github.svg")
+        verify(/builtin-cube\.svg$/.test(String(cell.sourceIcon(PackageManagerUi.Builtin, icons))))
+    }
+
     // ── Narrower ──
 
     // No sidebar: Category and Type are pickers in the toolbar, and its

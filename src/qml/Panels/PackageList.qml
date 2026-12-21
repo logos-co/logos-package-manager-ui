@@ -402,6 +402,16 @@ LogosTable {
                 return Availability.listed(shownSources().map(source => sourceName(source)))
             }
 
+            // Icons a theme can't replace, so none makes one source look
+            // like another. `icons` is LogosIcons.
+            function sourceIcon(source, icons) {
+                switch (source) {
+                case PackageManagerUi.GitHub:    return icons.github
+                case PackageManagerUi.LocalFile: return icons.unthemed.install
+                default:                         return Qt.resolvedUrl("../images/builtin-cube.svg")
+                }
+            }
+
             Row {
                 anchors.centerIn: parent
                 spacing: Theme.spacing.small
@@ -411,7 +421,7 @@ LogosTable {
                     Item {
                         id: sourceMark
                         readonly property int origin: modelData
-                        // install.svg draws inside a 20px box with a margin.
+                        // The local-file arrow draws inside a 20px box with a margin.
                         readonly property int size: origin === PackageManagerUi.LocalFile ? 20 : 16
                         anchors.verticalCenter: parent.verticalCenter
                         width: size
@@ -444,9 +454,7 @@ LogosTable {
                             anchors.fill: parent
                             visible: parent.origin !== PackageManagerUi.Storage
                             color: Theme.palette.textSecondary
-                            source: parent.origin === PackageManagerUi.GitHub  ? LogosIcons.github
-                                  : parent.origin === PackageManagerUi.LocalFile ? LogosIcons.install
-                                  : Qt.resolvedUrl("../images/builtin-cube.svg")
+                            source: sourceCell.sourceIcon(parent.origin, LogosIcons)
                         }
                         HoverHandler { id: sourceHover }
                         LogosToolTip {
