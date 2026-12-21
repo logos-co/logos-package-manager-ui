@@ -401,6 +401,7 @@ QtObject {
 
     property int reloads: 0
     property int localInstalls: 0
+    property string lastLocalInstall: ""
     property var versionPicks: []
 
     function refilter() {
@@ -440,7 +441,10 @@ QtObject {
             packageDetailsLoaded(Object.assign({}, row, { repositoryDisplayName: "Logos Modules" }))
     }
     function refreshCatalog() { reloads += 1; refilter() }
-    function installLocalPackage(url) { localInstalls += 1 }
+    function installLocalPackage(url) {
+        localInstalls += 1
+        lastLocalInstall = url
+    }
     function runSelectedActions() {}
     function togglePackage(i, checked) {}
     function reloadPackage(i) {}

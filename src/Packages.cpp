@@ -521,6 +521,14 @@ void Packages::uninstall(const QString& moduleName)
 
 void Packages::installFile(const QString& path)
 {
+    // On Windows a path starting with two slashes or backslashes is a server's
+    // (\\server\share, and what file://server/... and webdavs://... turn into).
+    // Even checking it is a file sends the user's Windows login there.
+    const auto sep = [](QChar c) { return c == u'/' || c == u'\\'; };
+    if (path.size() >= 2 && sep(path[0]) && sep(path[1])) {
+        emit failed(Error::LocalPackageInvalid);
+        return;
+    }
     const QFileInfo file(path);
     if (path.isEmpty() || !file.isFile()
         || file.suffix().compare(QStringLiteral("lgx"), Qt::CaseInsensitive) != 0) {

@@ -318,6 +318,227 @@ TestCase {
         verify(!findChild(menu, "pmui.moreReloadItem").enabled)
     }
 
+    // ── A .lgx dropped from the file manager (#130) ──
+
+    // A drag in the test window: it carries no files, so the files are put
+    // on the drop area as the drag's would be.
+    Component {
+        id: dragComp
+        Item {
+            width: 10
+            height: 10
+            Drag.keys: ["text/uri-list"]
+            Drag.hotSpot.x: 5
+            Drag.hotSpot.y: 5
+        }
+    }
+
+    function hover(view, urls) {
+        const drop = find(view, "pmui.dropArea")
+        const drag = createTemporaryObject(dragComp, testCase, {
+            x: 300,
+            y: 300
+        })
+        drag.Drag.active = true
+        drag.x += 10
+        tryVerify(() => drop.containsDrag, 1000, "the drag is over the Package Manager")
+        drop.d.urls = urls
+        waitForRendering(view)
+        return drag
+    }
+
+    // While a .lgx hovers: "Drop to install". Gone when the drag leaves.
+    function test_a_dragged_lgx_says_drop_to_install() {
+        const view = makeView(1280)
+        const overlay = find(view, "pmui.dropOverlay")
+        verify(!overlay.visible)
+        const drag = hover(view, ["file:///home/me/build/hello_ui.lgx"])
+        verify(overlay.visible)
+        compare(find(view, "pmui.dropOverlay.state").title, "Drop to install")
+        drag.Drag.active = false
+        tryVerify(() => !overlay.visible)
+        compare(backend.localInstalls, 0, "hovering installs nothing")
+    }
+
+    // Anything else says, while it hovers, why it can't be installed.
+    function test_a_dragged_other_file_says_why_not_data() {
+        return [
+            {
+                tag: "a .txt",
+                urls: ["file:///home/me/notes.txt"],
+                says: "Only .lgx packages can be installed."
+            },
+            {
+                tag: "a link from a web page",
+                urls: ["https://example.com/app.lgx"],
+                says: "Copy the package to this computer first."
+            },
+        ]
+    }
+
+    function test_a_dragged_other_file_says_why_not(data) {
+        const view = makeView(1280)
+        hover(view, data.urls)
+        verify(find(view, "pmui.dropOverlay").visible)
+        compare(find(view, "pmui.dropOverlay.state").title, data.says)
+    }
+
+    // A dropped .lgx goes where a picked one does: installLocalPackage, whose
+    // confirmation and signature check are the backend's. A file manager
+    // offers Copy, often with Move; it is taken as a copy.
+    function test_a_dropped_lgx_installs_as_a_picked_one_data() {
+        return [
+            {
+                tag: "a Linux or macOS path",
+                url: "file:///home/me/build/hello_ui.lgx",
+                actions: Qt.CopyAction
+            },
+            {
+                tag: "a Windows drive path",
+                url: "file:///C:/Users/me/hello_ui.lgx",
+                actions: Qt.CopyAction
+            },
+            {
+                tag: "an encoded name",
+                url: "file:///home/me/My%20App.lgx",
+                actions: Qt.CopyAction
+            },
+            {
+                tag: "copy or move on offer",
+                url: "file:///home/me/build/hello_ui.lgx",
+                actions: Qt.CopyAction | Qt.MoveAction
+            },
+        ]
+    }
+
+    function test_a_dropped_lgx_installs_as_a_picked_one(data) {
+        const view = makeView(1280)
+        verify(find(view, "pmui.dropArea").d.take([data.url], data.actions))
+        compare(backend.localInstalls, 1)
+        // The fake keeps the url as a string, which Qt shows decoded.
+        compare(backend.lastLocalInstall, decodeURI(data.url))
+        verify(!find(view, "pmui.messageNotice").shown)
+    }
+
+    function test_a_dropped_file_that_isnt_a_package_installs_nothing_data() {
+        const elsewhere = "Copy the package to this computer first."
+        return [
+            {
+                tag: "a .txt",
+                urls: ["file:///home/me/notes.txt"],
+                says: "Only .lgx packages can be installed."
+            },
+            {
+                tag: "no extension",
+                urls: ["file:///home/me/build/hello_ui"],
+                says: "Only .lgx packages can be installed."
+            },
+            {
+                tag: "two packages",
+                urls: ["file:///home/me/a.lgx", "file:///home/me/b.lgx"],
+                says: "Drop one package at a time."
+            },
+            {
+                tag: "nothing",
+                urls: [],
+                says: "Only .lgx packages can be installed."
+            },
+            // Only a file on this computer: not a web link, and not a
+            // server's path, which on Windows is opened with the user's login.
+            {
+                tag: "https",
+                urls: ["https://example.com/app.lgx"],
+                says: elsewhere
+            },
+            {
+                tag: "https, named in the query",
+                urls: ["https://example.com/get?file=app.lgx"],
+                says: elsewhere
+            },
+            {
+                tag: "webdavs",
+                urls: ["webdavs://server/share/a.lgx"],
+                says: elsewhere
+            },
+            {
+                tag: "file with a host",
+                urls: ["file://server/share/a.lgx"],
+                says: elsewhere
+            },
+            {
+                tag: "file, four slashes",
+                urls: ["file:////server/share/a.lgx"],
+                says: elsewhere
+            },
+            {
+                tag: "file, backslashes",
+                urls: ["file:///\\\\server/share/a.lgx"],
+                says: elsewhere
+            },
+            {
+                tag: "file, encoded backslashes",
+                urls: ["file:///%5C%5Cserver/share/a.lgx"],
+                says: elsewhere
+            },
+            {
+                tag: "file, encoded slashes",
+                urls: ["file:///%2f%2fserver/share/a.lgx"],
+                says: elsewhere
+            },
+            {
+                tag: "file with a query",
+                urls: ["file:///home/me/a.lgx?x=1"],
+                says: elsewhere
+            },
+            {
+                tag: "file with a fragment",
+                urls: ["file:///home/me/a.lgx#x"],
+                says: elsewhere
+            },
+        ]
+    }
+
+    function test_a_dropped_file_that_isnt_a_package_installs_nothing(data) {
+        const view = makeView(1280)
+        verify(!find(view, "pmui.dropArea").d.take(data.urls, Qt.CopyAction))
+        compare(backend.localInstalls, 0)
+        const notice = find(view, "pmui.messageNotice")
+        tryVerify(() => notice.shown)
+        compare(notice.message, data.says)
+    }
+
+    // Without Copy on offer, accepting would take the source's action, which
+    // can be Move: the source may delete its file. Refused, nothing installs.
+    function test_a_drop_offering_only_move_installs_nothing() {
+        const view = makeView(1280)
+        verify(!find(view, "pmui.dropArea").d.take(["file:///home/me/a.lgx"], Qt.MoveAction))
+        compare(backend.localInstalls, 0)
+    }
+
+    // The drag can enter before a reload starts and land after it.
+    function test_a_drop_landing_while_the_list_loads_installs_nothing() {
+        const view = makeView(1280)
+        const drop = find(view, "pmui.dropArea")
+        backend.isLoading = true
+        verify(!drop.d.take(["file:///home/me/a.lgx"], Qt.CopyAction))
+        compare(backend.localInstalls, 0)
+    }
+
+    // As Install Local Package: a drop waits out a load, not an install.
+    function test_a_load_running_takes_no_drop() {
+        const view = makeView(1280)
+        backend.isLoading = true
+        verify(!find(view, "pmui.dropArea").enabled)
+        verify(!find(view, "pmui.installLocalButton").enabled)
+    }
+
+    function test_an_install_running_takes_a_drop() {
+        const view = makeView(1280)
+        backend.isInstalling = true
+        verify(find(view, "pmui.dropArea").enabled)
+        verify(find(view, "pmui.installLocalButton").enabled)
+    }
+
     // ── Phone ──
 
     // A card per package, grouped by repository; a tap opens its details as

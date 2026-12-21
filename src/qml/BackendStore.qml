@@ -77,6 +77,10 @@ QtObject {
     // since a refused or unanswered intent has no other visible outcome.
     readonly property alias lastMessage: d.lastMessage
     function dismissMessage() { d.lastMessage = "" }
+    // A refusal the view made itself, e.g. a dropped file that isn't a package.
+    function showMessage(text) {
+        d.lastMessage = text
+    }
 
     property QtObject d: QtObject {
         id: d

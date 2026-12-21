@@ -1,6 +1,7 @@
 module Panels
 CategorySidebar 1.0 CategorySidebar.qml
 DetailsPanel 1.0 DetailsPanel.qml
+PackageDropArea 1.0 PackageDropArea.qml
 PackageList 1.0 PackageList.qml
 PackageRevealRequest 1.0 PackageRevealRequest.qml
 RunActionsConfirm 1.0 RunActionsConfirm.qml
