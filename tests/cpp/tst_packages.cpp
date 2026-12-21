@@ -448,7 +448,15 @@ TEST(a_local_file_is_shown_to_basecamp_and_anything_else_is_refused_at_once) {
     p.packages.installFile(notes);
     p.packages.installFile(dir.filePath("missing.lgx"));
     p.packages.installFile({});
-    CHECK_EQ(p.failures.size(), 3);
+    // Two slashes or backslashes first is a server's path on Windows
+    // (\\server\share, what file://server/... and webdavs://... become), and
+    // even asking whether it is a file sends the user's Windows login there.
+    // Linux reads //tmp/... as /tmp/..., so without the check this reaches
+    // Basecamp.
+    p.packages.installFile(QStringLiteral("/") + lgx);
+    p.packages.installFile(QStringLiteral("\\\\server\\share\\a.lgx"));
+    p.packages.installFile(QStringLiteral("/\\server/share/a.lgx"));
+    CHECK_EQ(p.failures.size(), 6);
     for (Packages::Error e : p.failures)
         CHECK_EQ(static_cast<int>(e), static_cast<int>(Packages::Error::LocalPackageInvalid));
     CHECK(p.basecamp.asked.isEmpty());
