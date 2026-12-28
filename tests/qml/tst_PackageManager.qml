@@ -537,6 +537,48 @@ TestCase {
         compare(backend.localInstalls, 0)
     }
 
+    // Left up, the message before it reads as this package's own failure.
+    function test_a_local_install_clears_the_message_before_it() {
+        const view = makeView(1280)
+        const drop = find(view, "pmui.dropArea")
+        const notice = find(view, "pmui.messageNotice")
+        verify(!drop.d.take(["file:///a.lgx", "file:///b.lgx"], Qt.CopyAction))
+        tryVerify(() => notice.shown)
+        verify(drop.d.take(["file:///home/me/a.lgx"], Qt.CopyAction))
+        compare(backend.localInstalls, 1)
+        tryVerify(() => !notice.shown, 1000, "the old message is gone")
+    }
+
+    // What this package itself is refused for shows, also when the backend
+    // answers at once and with the same words as before.
+    function test_a_local_install_that_is_refused_says_so_each_time() {
+        const view = makeView(1280)
+        const drop = find(view, "pmui.dropArea")
+        const notice = find(view, "pmui.messageNotice")
+        backend.localInstallsChanged.connect(() => backend.errorOccurred(PackageManagerUi.LocalPackageInvalid))
+        for (let n = 1; n <= 2; ++n) {
+            verify(drop.d.take(["file:///home/me/a.lgx"], Qt.CopyAction))
+            compare(backend.localInstalls, n)
+            verify(notice.shown)
+            compare(notice.message, "That file is not a valid .lgx package.")
+        }
+    }
+
+    // A double-click on Install must land on one row: the message above the
+    // list stays, so nothing moves.
+    function test_an_install_from_the_list_moves_no_row() {
+        const view = makeView(1280)
+        const list = find(view, "pmui.packageList")
+        verify(!find(view, "pmui.dropArea").d.take(["file:///a.lgx", "file:///b.lgx"], Qt.CopyAction))
+        tryVerify(() => find(view, "pmui.messageNotice").shown)
+        waitForRendering(view)
+        const y = list.mapToItem(view, 0, 0).y
+        find(view, "pmui.BackendStore").installPackage(backend.shown.findIndex(r => r.name === "delivery_module"))
+        compare(backend.confirms.length, 1)
+        waitForRendering(view, 300)
+        compare(list.mapToItem(view, 0, 0).y, y)
+    }
+
     // As Install Local Package: a drop waits out a load, not an install.
     function test_a_load_running_takes_no_drop() {
         const view = makeView(1280)

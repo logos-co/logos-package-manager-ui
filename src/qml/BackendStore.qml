@@ -223,7 +223,14 @@ QtObject {
 
     // ─── Methods: intents called by views ───
     function refreshCatalog() { if (backend) backend.refreshCatalog() }
-    function installLocalPackage(url) { if (backend) backend.installLocalPackage(url) }
+    // Clears the last message first: left up, it reads as this file's failure.
+    // An install from the list leaves it, as clearing it there would move the
+    // rows under the pointer between two clicks.
+    function installLocalPackage(url) {
+        if (!backend) return
+        dismissMessage()
+        backend.installLocalPackage(url)
+    }
     // Unwired — the bulk surface is off, and the backend slot is a stub.
     function runSelectedActions() { if (backend) backend.runSelectedActions() }
     function selectCategory(i) { if (backend) backend.pushSelectedCategoryIndex(i) }
